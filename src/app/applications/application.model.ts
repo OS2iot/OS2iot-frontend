@@ -7,6 +7,8 @@ import { ApplicationStatus } from "./enums/status.enum";
 import { IotDevice } from "./iot-devices/iot-device.model";
 import { ApplicationDeviceType } from "./models/application-device-type.model";
 import { DataTargetConnection } from "@payload-decoder/payload-device-data.model";
+import { KeyValue } from "@shared/types/tuple.type";
+import { Metadata } from "@shared/types/metadata";
 
 export type ApplicationWithStatus = Application & { statusCheck: "stable" | "alert" };
 
@@ -38,7 +40,7 @@ export class Application {
   public permissionIds: number[];
   public connections: DataTargetConnection[];
   public dataTargets: Datatarget[];
-  public metadata?: string;
+  public metadata?: Metadata;
 }
 
 export class ApplicationRequest {
@@ -58,7 +60,7 @@ export class ApplicationRequest {
   public controlledProperties?: ControlledPropertyTypes[];
   public deviceTypes?: ApplicationDeviceTypeUnion[];
   public permissionIds: number[];
-  public metadata?: string;
+  public metadata?: Metadata;
 }
 
 export interface ApplicationData {
