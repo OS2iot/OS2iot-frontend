@@ -21,7 +21,9 @@
     "LOG": "Log",
     "MESSAGE": "Besked",
     "DEVICE": "Enhed",
-    "NO-DATA": "Der er ingen data at vise"
+    "NO-DATA": "Der er ingen data at vise",
+    "YES": "Ja",
+    "NO": "Nej"
   },
   "NAV": {
     "APPLICATIONS": "Applikationer",
@@ -171,8 +173,7 @@
       "CONTACT-PERSONS-ROLE-PLACEHOLDER": "Rolle",
 
       "CONTACT-PERSONS-ACTION-ADD": "Tilføj kontaktperson",
-      "CONTACT-PERSONS-ACTION-REMOVE": "Fjern kontaktperson",
-      "CONTACT-PERSONS-ACTION-REMOVE-CONFIRM": "Bekræft at du vil fjerne {{name}} som kontaktperson."
+      "CONTACT-PERSONS-DELETE-CONFIRM": "Er du sikker på at du vil slette {{name}} som kontaktperson?"
     },
     "CHANGE-ORGANIZATION": {
       "TITLE": "Skift organisation",
