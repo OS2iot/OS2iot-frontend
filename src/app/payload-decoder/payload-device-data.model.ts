@@ -5,10 +5,15 @@ import { Application } from "@applications/application.model";
 
 export class PayloadDeviceDatatarget {
   id: number;
+  applicationId: number;
+  dataTargetId: number;
+  consumers: CreateConsumersDto[];
+}
+
+export class CreateConsumersDto {
+  id: number | undefined;
   iotDeviceIds: number[];
   payloadDecoderId?: number;
-  dataTargetId: number;
-  applicationId: number;
   defaultConnection: boolean = false;
 }
 
@@ -19,11 +24,9 @@ export interface DataTargetConnectionGetManyResponse {
 
 export interface DataTargetConnectionResponse {
   id: number;
-  iotDevices: IotDevice[];
-  payloadDecoder?: PayloadDecoder;
   dataTarget: Datatarget;
   application: Application;
-  defaultConnection: boolean;
+  consumers: DataTargetConnectionConsumer[];
 }
 
 export class AppendCopiedDeviceDto {
@@ -32,9 +35,14 @@ export class AppendCopiedDeviceDto {
 
 export class DataTargetConnection implements DataTargetConnectionResponse {
   id: number;
-  iotDevices: IotDevice[];
-  payloadDecoder?: PayloadDecoder;
   dataTarget: Datatarget;
   application: Application;
+  consumers: DataTargetConnectionConsumer[];
+}
+
+export class DataTargetConnectionConsumer {
+  id: number;
+  iotDevices: IotDevice[];
+  payloadDecoder?: PayloadDecoder;
   defaultConnection: boolean;
 }

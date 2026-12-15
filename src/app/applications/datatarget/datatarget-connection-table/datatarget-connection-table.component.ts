@@ -1,7 +1,11 @@
 import { AfterViewInit, Component, OnInit, ViewChild } from "@angular/core";
 import { MeService } from "@shared/services/me.service";
 import { OrganizationAccessScope } from "@shared/enums/access-scopes";
-import { DataTargetConnection, DataTargetConnectionGetManyResponse } from "@payload-decoder/payload-device-data.model";
+import {
+  DataTargetConnection,
+  DataTargetConnectionConsumer,
+  DataTargetConnectionGetManyResponse,
+} from "@payload-decoder/payload-device-data.model";
 import { DatatargetConnectionService } from "@payload-decoder/datatarget-connection.service";
 import { MatPaginator } from "@angular/material/paginator";
 import { MatSort } from "@angular/material/sort";
@@ -21,7 +25,7 @@ import { SnackService } from "@shared/services/snack.service";
 })
 export class DataTargetConnectionTableComponent implements OnInit, AfterViewInit {
   public canEdit: boolean = false;
-  public connections: DataTargetConnection[] = [];
+  public connections: (DataTargetConnection | DataTargetConnectionConsumer)[] = [];
   @ViewChild(MatPaginator) paginator: MatPaginator;
   @ViewChild(MatSort) sort: MatSort;
   displayedColumns: string[] = ["name", "payload-decoder", "devices", "isDefault", "menu"];
@@ -72,7 +76,7 @@ export class DataTargetConnectionTableComponent implements OnInit, AfterViewInit
         })
       )
       .subscribe(data => {
-        this.connections = data;
+        this.connections = data.flatMap(r => [r, ...r.consumers]);
       });
   }
 
@@ -90,6 +94,10 @@ export class DataTargetConnectionTableComponent implements OnInit, AfterViewInit
           return connections;
         })
       );
+  }
+
+  isConsumer(element: DataTargetConnectionConsumer & DataTargetConnection) {
+    return !element.consumers;
   }
 
   deleteConnection(element: DataTargetConnection) {

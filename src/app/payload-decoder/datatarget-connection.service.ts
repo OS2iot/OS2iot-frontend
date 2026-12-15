@@ -64,7 +64,7 @@ export class DatatargetConnectionService {
     });
   }
 
-  appendCopiedIoTDevice(id: number, dto: AppendCopiedDeviceDto): Observable<DataTargetConnectionResponse> {
-    return this.restService.put(this.BASEURL + this.APPENDCOPIEDIOTDEVICEURL, dto, id);
+  appendCopiedIoTDevice(consumerId: number, dto: AppendCopiedDeviceDto): Observable<DataTargetConnectionResponse> {
+    return this.restService.put(this.BASEURL + this.APPENDCOPIEDIOTDEVICEURL, dto, consumerId);
   }
 }

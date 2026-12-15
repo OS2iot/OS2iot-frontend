@@ -17,14 +17,28 @@ import { IotDevice } from "@applications/iot-devices/iot-device.model";
 import { DatatargetConnectionService } from "@payload-decoder/datatarget-connection.service";
 import { HttpErrorResponse } from "@angular/common/http";
 import { MatOption } from "@angular/material/core";
-import { MatSelect } from "@angular/material/select";
-import { MatSlideToggle } from "@angular/material/slide-toggle";
+import { MatFormField, MatLabel, MatSelect } from "@angular/material/select";
 import { SnackService } from "@shared/services/snack.service";
 import { ErrorMessageService } from "@shared/error-message.service";
+import { FaIconComponent } from "@fortawesome/angular-fontawesome";
+import { faTimesCircle } from "@fortawesome/free-solid-svg-icons";
+import { MatDialog } from "@angular/material/dialog";
+import { DeleteDialogComponent } from "@shared/components/delete-dialog/delete-dialog.component";
+import { MatCheckbox } from "@angular/material/checkbox";
 
 @Component({
   selector: "app-datatarget-connection-edit",
-  imports: [FormModule, SharedModule, FormsModule, MatOption, MatSelect, MatSlideToggle],
+  imports: [
+    FormModule,
+    SharedModule,
+    FormsModule,
+    MatOption,
+    MatSelect,
+    MatFormField,
+    MatLabel,
+    FaIconComponent,
+    MatCheckbox,
+  ],
   templateUrl: "./datatarget-connection-edit.component.html",
   styleUrl: "./datatarget-connection-edit.component.scss",
 })
@@ -36,9 +50,8 @@ export class DatatargetConnectionEditComponent implements OnInit, OnDestroy {
   public iotDevices: IotDevice[] = [];
   public errorMessages: any;
   public errorFields: string[];
-
+  protected readonly faTimesCircle = faTimesCircle;
   private subscriptions: Subscription[] = [];
-
   private applicationId: number;
   private organizationId: number;
   private dataTargetConnectionId: number;
@@ -53,7 +66,8 @@ export class DatatargetConnectionEditComponent implements OnInit, OnDestroy {
     private payloadDecoderService: PayloadDecoderService,
     private connectionService: DatatargetConnectionService,
     private snackService: SnackService,
-    private errorMessageService: ErrorMessageService
+    private errorMessageService: ErrorMessageService,
+    private dialog: MatDialog
   ) {}
 
   ngOnInit(): void {
@@ -71,18 +85,20 @@ export class DatatargetConnectionEditComponent implements OnInit, OnDestroy {
     if (this.dataTargetConnectionId) {
       this.getDataTargetConnection(this.dataTargetConnectionId);
     }
-    this.connection.defaultConnection = false;
   }
 
   getDataTargetConnection(id: number) {
     const subscription = this.connectionService.getById(id).subscribe(connection => {
       this.connection = {
         id: connection.id,
-        iotDeviceIds: connection.iotDevices.map(d => d.id),
-        payloadDecoderId: connection.payloadDecoder?.id,
         dataTargetId: connection.dataTarget.id,
-        defaultConnection: connection.defaultConnection,
         applicationId: connection.application.id,
+        consumers: connection.consumers.map(c => ({
+          id: c.id,
+          iotDeviceIds: c.iotDevices.map(d => d.id),
+          payloadDecoderId: c.payloadDecoder?.id,
+          defaultConnection: c.defaultConnection,
+        })),
       };
     });
 
@@ -129,6 +145,50 @@ export class DatatargetConnectionEditComponent implements OnInit, OnDestroy {
 
   public routeBack() {
     this.router.navigate(["applications", this.applicationId, "data-targets"]);
+  }
+
+  public addConsumer() {
+    if (!this.connection.consumers) {
+      this.connection.consumers = [];
+    }
+
+    this.connection.consumers.push({
+      id: undefined,
+      iotDeviceIds: [],
+      defaultConnection: false,
+    });
+  }
+
+  public selectAllDevices(index: number) {
+    this.connection.consumers[index].iotDeviceIds = this.iotDevices.map(device => device.id);
+  }
+
+  public deSelectAllDevices(index: number) {
+    this.connection.consumers[index].iotDeviceIds = [];
+  }
+
+  public setDefaultConsumer(index: number) {
+    this.connection.consumers[index].defaultConnection = !this.connection.consumers[index].defaultConnection;
+  }
+
+  openDeleteDialog(index: number) {
+    const dialog = this.dialog.open(DeleteDialogComponent, {
+      data: {
+        showAccept: true,
+        showCancel: true,
+        message: "Er du sikker på at du vil slette?",
+      },
+    });
+
+    dialog.afterClosed().subscribe(result => {
+      if (result === true) {
+        this.removeConsumer(index);
+      }
+    });
+  }
+
+  private removeConsumer(index: number) {
+    this.connection.consumers.splice(index, 1);
   }
 
   private handleError(error: HttpErrorResponse) {

@@ -62,7 +62,7 @@ export class IotDeviceEditComponent implements OnInit, OnDestroy {
     private deviceProfileService: DeviceProfileService,
     private applicationService: ApplicationService,
     private iotDeviceService: IoTDeviceService,
-    private datatargetPayloadService: DatatargetConnectionService,
+    private datatargetConnectionService: DatatargetConnectionService,
     private location: Location,
     private shareVariable: SharedVariableService,
     private deviceModelService: DeviceModelService,
@@ -268,12 +268,14 @@ export class IotDeviceEditComponent implements OnInit, OnDestroy {
         }
 
         //If it's the copy device flow, then get all datatargets from the device that we want to copy.
-        this.datatargetPayloadService.getByIoTDevice(this.deviceId).subscribe({
+        this.datatargetConnectionService.getByIoTDevice(this.deviceId).subscribe({
           next: (result: DataTargetConnectionGetManyResponse) => {
             //For each of these datatargets, append the copied device to that datatarget. First we make the observables
-            const appendToDatatargetObservables = result.data.map(element =>
-              this.datatargetPayloadService.appendCopiedIoTDevice(element.id, { deviceId: createdDevice.id })
-            );
+            const appendToDatatargetObservables = result.data
+              .flatMap(c => c.consumers)
+              .map(consumer =>
+                this.datatargetConnectionService.appendCopiedIoTDevice(consumer.id, { deviceId: createdDevice.id })
+              );
 
             if (appendToDatatargetObservables.length === 0) {
               this.navigateToDeviceDetails(createdDevice);
