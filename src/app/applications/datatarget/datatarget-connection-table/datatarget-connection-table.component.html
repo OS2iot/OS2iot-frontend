@@ -17,9 +17,13 @@
         {{ "DATATARGET-TABLE.NAME" | translate }}
       </th>
       <td *matCellDef="let element" mat-cell>
-        <a [routerLink]="['/datatargets', element.dataTarget.id]" routerLinkActive="active">
-          {{ element.dataTarget.name }}
-        </a>
+        @if (!isConsumer(element)) {
+          <a [routerLink]="['/datatargets', element.dataTarget?.id]" class="text--bold" routerLinkActive="active">
+            {{ element.dataTarget?.name ?? '-' }}
+          </a>
+        } @else {
+          <div class="text--grey">----{{ ("DATATARGET.CONNECTION" | translate) }}</div>
+        }
       </td>
     </ng-container>
 
@@ -28,9 +32,13 @@
         {{ "DATATARGET.PAYLOADEDECODER" | translate }}
       </th>
       <td *matCellDef="let element" mat-cell>
-        <a [routerLink]="['/payload-decoder/payload-decoder-detail', element.payloadDecoder.id]">
-          {{ element.payloadDecoder?.name ?? '-' }}
-        </a>
+        @if (isConsumer(element)) {
+          <a [routerLink]="['/payload-decoder/payload-decoder-detail', element?.payloadDecoder?.id]">
+            {{ element.payloadDecoder?.name ?? '-' }}
+          </a>
+        } @else {
+          <div class="text--grey">{{ `${element.consumers.length} ${("DATATARGET.CONNECTIONS" | translate)}` }}</div>
+        }
       </td>
     </ng-container>
 
@@ -39,7 +47,7 @@
         {{ "DATATARGET.DEVICES" | translate }}
       </th>
       <td *matCellDef="let element" mat-cell>
-        {{ element.iotDevices.length }}
+        {{ element?.iotDevices?.length }}
       </td>
     </ng-container>
 
@@ -48,14 +56,14 @@
         {{ "DATATARGET.IS-DEFAULT" | translate }}
       </th>
       <td *matCellDef="let element" mat-cell>
-        {{ element.defaultConnection | yesNo }}
+        {{ isConsumer(element) ? (element?.defaultConnection | yesNo) : '' }}
       </td>
     </ng-container>
 
     <ng-container matColumnDef="menu">
       <th *matHeaderCellDef class="col-1" mat-header-cell></th>
       <td *matCellDef="let element" mat-cell>
-        @if (canEdit) {
+        @if (canEdit && !isConsumer(element)) {
           <div class="dropdown">
             <a [attr.aria-label]="'DATATARGET-TABLE-ROW.SHOW-OPTIONS' | translate" aria-expanded="false"
                class="applicationRow__edit dropdown-toggle"
@@ -78,7 +86,10 @@
     </ng-container>
 
     <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
-    <tr *matRowDef="let row; columns: displayedColumns" mat-row></tr>
+    <tr *matRowDef="let row; columns: displayedColumns" [ngClass]="{
+          'data-target-row': !isConsumer(row) ,
+          'consumer-row': isConsumer(row)
+          }" mat-row></tr>
   </table>
   <mat-paginator
     [length]="resultsLength"

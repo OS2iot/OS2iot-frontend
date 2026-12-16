@@ -263,6 +263,8 @@
     "ADD-TO-OPENDATADK": "Send data til OpenDataDK",
     "SEE-RESULT-IN-LOG": "// Se resultatet i loggen.",
     "APPLICATION": "Application",
+    "CONNECTION": "Tilnytning",
+    "CONNECTIONS": "Tilnytninger",
     "OPENDATA-DK": {
       "TYPE": "OpenDataDK",
       "NAME": "Open Data DK",
@@ -453,6 +455,7 @@
     "IOT-DEVICES": "Enheder",
     "UPDATED": "Senest opdateret",
     "DATA-TARGETS": "Datatargets",
+    "CONNECTIONS": "Tilknytninger",
     "STATUS": "Status",
     "START-DATE": "Startdato",
     "END-DATE": "Slutdato",
@@ -740,7 +743,7 @@
   },
   "QUESTION": {
     "CREATE-IOT-DEVICE": "IoT-enhed",
-    "CREATE-DATATARGET-CONNECTION": "Datatarget tilslutning",
+    "CREATE-DATATARGET-CONNECTION": "Datatarget tilknytning",
     "DEVICE-MODEL-SELECT": "Tilknyt en device model til enheden",
     "DEVICE-MODEL-SELECT-NON": "Ingen device model valgt",
     "TRANSMISSION-PROTOCOL": "Vælg transmissionsprotokol",

@@ -14,7 +14,7 @@ table {
   // border: $grey-border solid 1px;
 
   * {
-    * {
+    td, th, a {
       border-bottom-width: 0 !important;
     }
   }
