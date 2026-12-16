@@ -25,6 +25,7 @@ import { faTimesCircle } from "@fortawesome/free-solid-svg-icons";
 import { MatDialog } from "@angular/material/dialog";
 import { DeleteDialogComponent } from "@shared/components/delete-dialog/delete-dialog.component";
 import { MatCheckbox } from "@angular/material/checkbox";
+import { MatButton } from "@angular/material/button";
 
 @Component({
   selector: "app-datatarget-connection-edit",
@@ -38,6 +39,7 @@ import { MatCheckbox } from "@angular/material/checkbox";
     MatLabel,
     FaIconComponent,
     MatCheckbox,
+    MatButton,
   ],
   templateUrl: "./datatarget-connection-edit.component.html",
   styleUrl: "./datatarget-connection-edit.component.scss",

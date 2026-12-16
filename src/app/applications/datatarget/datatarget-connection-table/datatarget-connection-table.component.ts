@@ -5,6 +5,7 @@ import {
   DataTargetConnection,
   DataTargetConnectionConsumer,
   DataTargetConnectionGetManyResponse,
+  DataTargetConnectionResponse,
 } from "@payload-decoder/payload-device-data.model";
 import { DatatargetConnectionService } from "@payload-decoder/datatarget-connection.service";
 import { MatPaginator } from "@angular/material/paginator";
@@ -76,7 +77,10 @@ export class DataTargetConnectionTableComponent implements OnInit, AfterViewInit
         })
       )
       .subscribe(data => {
-        this.connections = data.flatMap(r => [r, ...r.consumers]);
+        this.connections = data.flatMap((connection: DataTargetConnectionResponse) => [
+          connection,
+          ...connection.consumers,
+        ]);
       });
   }
 

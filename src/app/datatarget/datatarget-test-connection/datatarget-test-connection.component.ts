@@ -96,7 +96,7 @@ export class DatatargetTestConnectionComponent implements OnInit, OnDestroy {
     const connectionSub = this.payloadDeviceDataTargetService.getByDataTarget(this.dataTargetId).subscribe(c => {
       const connection = c.data
         .flatMap(connection => connection.consumers)
-        .find(x => x.iotDevices.some(d => d.id === event.value));
+        .find(consumer => consumer.iotDevices.some(device => device.id === event.value));
       this.payloadDecoderId = connection.payloadDecoder.id;
     });
 
