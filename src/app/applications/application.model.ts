@@ -7,6 +7,7 @@ import { ApplicationStatus } from "./enums/status.enum";
 import { IotDevice } from "./iot-devices/iot-device.model";
 import { ApplicationDeviceType } from "./models/application-device-type.model";
 import { DataTargetConnection } from "@payload-decoder/payload-device-data.model";
+import { Datatarget } from "@app/datatarget/datatarget-models/datatarget.model";
 import { KeyValue } from "@shared/types/tuple.type";
 import { Metadata } from "@shared/types/metadata";
 
