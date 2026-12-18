@@ -44,28 +44,7 @@ export class FormBodyApplicationComponent implements OnInit, OnDestroy {
   public applicationsSubscription: Subscription;
   public errorMessages: string[];
   public errorFields: string[];
-  /**
-   * External error messages, e.g.
-   *
-   * {
-   *   "name": [
-   *     "name must be longer than or equal to 1 characters"
-   *   ],
-   *   "contactPersons": {
-   *     "1": {
-   *       "name": [
-   *         "name should not be empty"
-   *       ],
-   *       "email": [
-   *         "email must be an email"
-   *       ],
-   *       "phone": [
-   *         "phone must be a valid phone number"
-   *       ]
-   *     }
-   *   }
-   * }
-   */
+
   public externalErrorMessages: object;
   public formFailedSubmit = false;
   application = new ApplicationRequest();
