@@ -6,7 +6,9 @@
       }
     </div>
   }
-  <table [dataSource]="dataSource" mat-table matSort matSortActive="name" matSortDirection="asc" matSortDisableClear>
+  <table
+    [dataSource]="datatargets"
+    mat-table matSort matSortActive="name" matSortDirection="asc" matSortDisableClear>
     <!-- Name Column -->
     <ng-container matColumnDef="name">
       <th *matHeaderCellDef mat-header-cell mat-sort-header>
@@ -31,7 +33,7 @@
 
     <!-- 24h Status Column -->
     <ng-container matColumnDef="24h_status">
-      <th *matHeaderCellDef mat-header-cell>
+      <th *matHeaderCellDef disabled="true" mat-header-cell>
         {{ "DATATARGET.24H_STATUS" | translate }}
       </th>
       <td *matCellDef="let element" mat-cell>
@@ -46,7 +48,7 @@
 
     <!-- Iot device count -->
     <ng-container matColumnDef="Iot_devices">
-      <th *matHeaderCellDef mat-header-cell>
+      <th *matHeaderCellDef disabled="true" mat-header-cell>
         {{ "DATATARGET.DEVICES" | translate }}
       </th>
       <td *matCellDef="let element" mat-cell>
