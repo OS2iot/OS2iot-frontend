@@ -98,7 +98,7 @@ export class DatatargetConnectionEditComponent implements OnInit, OnDestroy {
         consumers: connection.consumers.map(c => ({
           id: c.id,
           iotDeviceIds: c.iotDevices.map(d => d.id),
-          payloadDecoderId: c.payloadDecoder?.id,
+          payloadDecoderId: c.payloadDecoder?.id ?? 0,
           defaultConnection: c.defaultConnection,
         })),
       };
@@ -130,6 +130,9 @@ export class DatatargetConnectionEditComponent implements OnInit, OnDestroy {
 
   onSubmit() {
     this.connection.applicationId = this.applicationId;
+    this.connection.consumers.forEach(consumer => {
+      consumer.payloadDecoderId = consumer.payloadDecoderId === 0 ? null : consumer.payloadDecoderId;
+    });
     if (this.dataTargetConnectionId) {
       this.updateConnection();
     } else {

@@ -273,6 +273,7 @@ export class IotDeviceEditComponent implements OnInit, OnDestroy {
             //For each of these datatargets, append the copied device to that datatarget. First we make the observables
             const appendToDatatargetObservables = result.data
               .flatMap(connection => connection.consumers)
+              .filter(consumer => consumer.iotDevices.map(device => device.id).includes(this.deviceId))
               .map(consumer =>
                 this.datatargetConnectionService.appendCopiedIoTDevice(consumer.id, { deviceId: createdDevice.id })
               );

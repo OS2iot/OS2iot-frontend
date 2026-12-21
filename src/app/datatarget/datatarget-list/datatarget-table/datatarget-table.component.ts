@@ -8,15 +8,15 @@ import { TranslateService } from "@ngx-translate/core";
 import { DeleteDialogService } from "@shared/components/delete-dialog/delete-dialog.service";
 import { DefaultPageSizeOptions } from "@shared/constants/page.constants";
 import { OrganizationAccessScope } from "@shared/enums/access-scopes";
-import { tableSorter } from "@shared/helpers/table-sorting.helper";
 import { MeService } from "@shared/services/me.service";
-import { Subscription } from "rxjs";
+import { merge, Observable, of as observableOf, Subscription } from "rxjs";
 import { Datatarget, DatatargetData } from "@app/datatarget/datatarget-models/datatarget.model";
 import { DatatargetService } from "@app/datatarget/datatarget.service";
 import { SharedVariableService } from "@shared/shared-variable/shared-variable.service";
 import { HttpErrorResponse } from "@angular/common/http";
 import { MatSnackBar } from "@angular/material/snack-bar";
 import { ErrorMessageService } from "@shared/error-message.service";
+import { catchError, map, startWith, switchMap } from "rxjs/operators";
 
 @Component({
   selector: "app-datatarget-table",
@@ -60,7 +60,6 @@ export class DatatargetTableComponent implements OnInit, AfterViewInit, OnDestro
 
   ngOnInit(): void {
     this.organizationId = Number(this.sharedService.getSelectedOrganisationId());
-    this.getDatatargets();
     this.canEdit = this.meService.hasAccessToTargetOrganization(
       OrganizationAccessScope.DataTargetWrite,
       this.organizationId
@@ -68,27 +67,43 @@ export class DatatargetTableComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   ngAfterViewInit() {
-    this.dataSource.paginator = this.paginator;
-    this.dataSource.sort = this.sort;
+    this.sort.sortChange.subscribe(() => (this.paginator.pageIndex = 0));
+
+    merge(this.sort.sortChange, this.paginator.page)
+      .pipe(
+        startWith({}),
+        switchMap(() => {
+          this.isLoadingResults = true;
+          return this.getDatatargets();
+        }),
+        map(data => {
+          // Flip flag to show that loading has finished.
+          this.isLoadingResults = false;
+          this.resultsLength = data.count;
+
+          return data.data;
+        }),
+        catchError(() => {
+          this.isLoadingResults = false;
+          return observableOf([]);
+        })
+      )
+      .subscribe(data => {
+        this.datatargets = data;
+      });
   }
 
-  getDatatargets(): void {
+  getDatatargets(): Observable<DatatargetData> {
     const organizationId: number = this.organizationId;
     if (!organizationId) return;
 
-    this.datatargetSubscription = this.datatargetService
-      .getByOrganizationId(organizationId, this.pageLimit, this.pageOffset * this.pageLimit)
-      .subscribe((datatargets: DatatargetData) => {
-        this.datatargets = datatargets.data;
-        this.dataSource = new MatTableDataSource<Datatarget>(this.datatargets);
-        this.dataSource.paginator = this.paginator;
-        this.dataSource.sort = this.sort;
-        this.dataSource.sortingDataAccessor = tableSorter;
-        this.isLoadingResults = false;
-        if (this.pageLimit) {
-          this.pageTotal = Math.ceil(datatargets.count / this.pageLimit);
-        }
-      });
+    return this.datatargetService.getByOrganizationId(
+      organizationId,
+      this.paginator.pageSize,
+      this.paginator.pageIndex * this.paginator.pageSize,
+      this.sort.active,
+      this.sort.direction.toUpperCase()
+    );
   }
 
   deleteDatatarget(element: any) {
@@ -97,7 +112,11 @@ export class DatatargetTableComponent implements OnInit, AfterViewInit, OnDestro
 
       this.datatargetService.delete(element.id).subscribe(response => {
         if (response.ok && response.body.affected > 0) {
-          this.getDatatargets();
+          this.paginator.page.emit({
+            pageIndex: this.paginator.pageIndex,
+            pageSize: this.paginator.pageSize,
+            length: this.resultsLength,
+          });
         } else {
           // @ts-ignore
           const errors = this.errorMessageService.handleErrorMessageWithFields(response as HttpErrorResponse);

@@ -34,11 +34,19 @@ export class DatatargetService {
     );
   }
 
-  getByOrganizationId(organizationId: number, limit: number, offset: number): Observable<DatatargetData> {
+  getByOrganizationId(
+    organizationId: number,
+    limit: number,
+    offset: number,
+    orderByColumn?: string,
+    orderByDirection?: string
+  ): Observable<DatatargetData> {
     const body = {
       limit,
       offset,
       organizationId,
+      sort: orderByDirection ?? "",
+      orderOn: orderByColumn ?? "",
     };
     return this.restService.get(this.dataTargetURL, body);
   }
